@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import {
+    createArticleComment,
     getArticleById,
     getArticleComments,
+    likeArticleComment,
+    unlikeArticleComment,
     type ArticleComment,
     type ArticleDetail,
 } from '../services/article.service';
 
 import './ArticleDetailPage.css';
+import { useAuth } from '../contexts/useAuth';
 
 function ArrowLeftIcon() {
     return (
@@ -159,6 +163,10 @@ export function ArticleDetailPage() {
         articleId: string;
     }>();
 
+    const navigate = useNavigate();
+
+    const { isAuthenticated, isInitializing } = useAuth();
+
     const [article, setArticle] = useState<ArticleDetail | null>(null);
 
     const [comments, setComments] = useState<ArticleComment[]>([]);
@@ -168,6 +176,18 @@ export function ArticleDetailPage() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const [shareMessage, setShareMessage] = useState<string | null>(null);
+
+    const [commentContent, setCommentContent] = useState('');
+
+    const [commentErrorMessage, setCommentErrorMessage] = useState<string | null>(null);
+
+    const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+    const [pendingCommentLikeIds, setPendingCommentLikeIds] = useState<Set<number>>(
+        () => new Set(),
+    );
+
+    const [commentLikeErrorMessage, setCommentLikeErrorMessage] = useState<string | null>(null);
 
     useEffect(() => {
         let isCancelled = false;
@@ -251,6 +271,50 @@ export function ArticleDetailPage() {
         }
     }
 
+    async function handleCommentSubmit(event: SubmitEvent) {
+        event.preventDefault();
+
+        if (!article) {
+            return;
+        }
+
+        const normalizedContent = commentContent.trim();
+
+        if (!normalizedContent) {
+            setCommentErrorMessage('Escreva um comentário antes de publicar.');
+
+            return;
+        }
+
+        setIsSubmittingComment(true);
+        setCommentErrorMessage(null);
+
+        try {
+            const createdComment = await createArticleComment(article.id, normalizedContent);
+
+            setComments((currentComments) => [createdComment, ...currentComments]);
+
+            setArticle((currentArticle) => {
+                if (!currentArticle) {
+                    return currentArticle;
+                }
+
+                return {
+                    ...currentArticle,
+                    commentCount: currentArticle.commentCount + 1,
+                };
+            });
+
+            setCommentContent('');
+        } catch (error) {
+            setCommentErrorMessage(
+                error instanceof Error ? error.message : 'Não foi possível publicar o comentário.',
+            );
+        } finally {
+            setIsSubmittingComment(false);
+        }
+    }
+
     if (isLoading) {
         return (
             <main className="article-detail-page">
@@ -269,6 +333,79 @@ export function ArticleDetailPage() {
                 </div>
             </main>
         );
+    }
+
+    function updatePendingCommentLike(commentId: number, isPending: boolean) {
+        setPendingCommentLikeIds((currentCommentIds) => {
+            const nextCommentIds = new Set(currentCommentIds);
+
+            if (isPending) {
+                nextCommentIds.add(commentId);
+            } else {
+                nextCommentIds.delete(commentId);
+            }
+
+            return nextCommentIds;
+        });
+    }
+
+    async function handleCommentLike(commentId: number) {
+        if (!article) {
+            return;
+        }
+
+        if (!isAuthenticated) {
+            navigate('/login', {
+                state: {
+                    from: `/articles/${article.id}`,
+                },
+            });
+
+            return;
+        }
+
+        if (pendingCommentLikeIds.has(commentId)) {
+            return;
+        }
+
+        const selectedComment = comments.find((comment) => comment.id === commentId);
+
+        if (!selectedComment) {
+            return;
+        }
+
+        updatePendingCommentLike(commentId, true);
+        setCommentLikeErrorMessage(null);
+
+        try {
+            if (selectedComment.likedByMe) {
+                await unlikeArticleComment(commentId);
+            } else {
+                await likeArticleComment(commentId);
+            }
+
+            setComments((currentComments) =>
+                currentComments.map((comment) => {
+                    if (comment.id !== commentId) {
+                        return comment;
+                    }
+
+                    const nextLikedByMe = !comment.likedByMe;
+
+                    return {
+                        ...comment,
+                        likedByMe: nextLikedByMe,
+                        likeCount: Math.max(0, comment.likeCount + (nextLikedByMe ? 1 : -1)),
+                    };
+                }),
+            );
+        } catch (error) {
+            setCommentLikeErrorMessage(
+                error instanceof Error ? error.message : 'Não foi possível atualizar a curtida.',
+            );
+        } finally {
+            updatePendingCommentLike(commentId, false);
+        }
     }
 
     return (
@@ -402,11 +539,68 @@ export function ArticleDetailPage() {
                             Comentário ({article.commentCount})
                         </h2>
 
-                        <div className="article-comments__login">
-                            <p>Faça login para comentar</p>
+                        {isInitializing ? (
+                            <div className="article-comments__login">
+                                <p>Verificando sua sessão...</p>
+                            </div>
+                        ) : isAuthenticated ? (
+                            <form
+                                className="article-comments__form"
+                                onSubmit={(event) => {
+                                    void handleCommentSubmit(event);
+                                }}
+                            >
+                                <label htmlFor="commentContent">Escreva seu comentário</label>
 
-                            <Link to="/login">Fazer login</Link>
-                        </div>
+                                <textarea
+                                    id="commentContent"
+                                    name="commentContent"
+                                    placeholder="Compartilhe sua opinião sobre o artigo..."
+                                    value={commentContent}
+                                    disabled={isSubmittingComment}
+                                    onChange={(event) => {
+                                        setCommentContent(event.target.value);
+
+                                        setCommentErrorMessage(null);
+                                    }}
+                                />
+
+                                {commentErrorMessage && (
+                                    <p className="article-comments__form-error" role="alert">
+                                        {commentErrorMessage}
+                                    </p>
+                                )}
+
+                                <div className="article-comments__form-footer">
+                                    <span>{commentContent.length} caracteres</span>
+
+                                    <button type="submit" disabled={isSubmittingComment}>
+                                        {isSubmittingComment
+                                            ? 'Publicando...'
+                                            : 'Publicar Comentário'}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="article-comments__login">
+                                <p>Faça login para comentar</p>
+
+                                <Link
+                                    to="/login"
+                                    state={{
+                                        from: `/articles/${article.id}`,
+                                    }}
+                                >
+                                    Fazer login
+                                </Link>
+                            </div>
+                        )}
+
+                        {commentLikeErrorMessage && (
+                            <p className="article-comments__like-error" role="alert">
+                                {commentLikeErrorMessage}
+                            </p>
+                        )}
 
                         <div className="article-comments__list">
                             {comments.map((comment) => (
@@ -440,8 +634,16 @@ export function ArticleDetailPage() {
                                         <button
                                             type="button"
                                             className="article-comment__like"
-                                            aria-label="Curtir comentário"
+                                            aria-label={
+                                                comment.likedByMe
+                                                    ? 'Remover curtida do comentário'
+                                                    : 'Curtir comentário'
+                                            }
                                             aria-pressed={comment.likedByMe}
+                                            disabled={pendingCommentLikeIds.has(comment.id)}
+                                            onClick={() => {
+                                                void handleCommentLike(comment.id);
+                                            }}
                                         >
                                             <HeartIcon filled={comment.likedByMe} />
 

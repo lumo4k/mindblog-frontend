@@ -205,9 +205,7 @@ function SettingsForm({ user, refreshUser }: SettingsFormProps) {
 
             setHasPreviewError(false);
 
-            setSuccessMessage(
-                'Perfil atualizado com sucesso.',
-            );
+            setSuccessMessage('Perfil atualizado com sucesso.');
         } catch (error) {
             setErrorMessage(
                 error instanceof Error ? error.message : 'Não foi possível atualizar o perfil.',

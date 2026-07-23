@@ -365,7 +365,15 @@ export async function getArticleComments(articleId: number): Promise<ArticleComm
         `/articles/${normalizedArticleId}/comments`,
     );
 
-    return response.comments.map((comment: ArticleCommentResponse): ArticleComment => ({
+    return response.comments.map(mapArticleComment);
+}
+
+interface CreateArticleCommentResponse {
+    comment: ArticleCommentResponse;
+}
+
+function mapArticleComment(comment: ArticleCommentResponse): ArticleComment {
+    return {
         id: comment.id,
         content: comment.content,
 
@@ -382,5 +390,60 @@ export async function getArticleComments(articleId: number): Promise<ArticleComm
 
         createdAt: comment.createdAt,
         updatedAt: comment.updatedAt,
-    }));
+    };
+}
+
+export async function createArticleComment(
+    articleId: number,
+    content: string,
+): Promise<ArticleComment> {
+    const normalizedArticleId = Math.trunc(articleId);
+
+    const normalizedContent = content.trim();
+
+    if (!Number.isInteger(normalizedArticleId) || normalizedArticleId <= 0) {
+        throw new Error('Artigo inválido');
+    }
+
+    if (!normalizedContent) {
+        throw new Error('Escreva um comentário antes de publicar.');
+    }
+
+    const response = await apiRequest<CreateArticleCommentResponse>(
+        `/articles/${normalizedArticleId}/comments`,
+        {
+            method: 'POST',
+            body: JSON.stringify({
+                content: normalizedContent,
+            }),
+        },
+    );
+
+    return mapArticleComment(response.comment);
+}
+
+function validateCommentId(commentId: number): number {
+    const normalizedCommentId = Math.trunc(commentId);
+
+    if (!Number.isInteger(normalizedCommentId) || normalizedCommentId <= 0) {
+        throw new Error('Comentário inválido');
+    }
+
+    return normalizedCommentId;
+}
+
+export async function likeArticleComment(commentId: number): Promise<void> {
+    const normalizedCommentId = validateCommentId(commentId);
+
+    await apiRequest<unknown>(`/articles/comments/${normalizedCommentId}/likes`, {
+        method: 'POST',
+    });
+}
+
+export async function unlikeArticleComment(commentId: number): Promise<void> {
+    const normalizedCommentId = validateCommentId(commentId);
+
+    await apiRequest<unknown>(`/articles/comments/${normalizedCommentId}/likes`, {
+        method: 'DELETE',
+    });
 }
