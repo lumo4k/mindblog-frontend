@@ -19,8 +19,12 @@
     --color-danger: #ef4343;
     --color-white: #ffffff;
 
+    --color-border: #2b303b;
+
     --layout-max-width: 1440px;
     --layout-padding: 40px;
+
+    --header-height: 88px;
 
     color: var(--color-white);
     background-color: var(--color-background);
@@ -86,8 +90,9 @@ img {
     max-width: 100%;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 700px) {
     :root {
+        --header-height: 76px;
         --layout-padding: 20px;
     }
 }
