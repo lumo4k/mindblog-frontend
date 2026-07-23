@@ -5,6 +5,7 @@ import { getUserProfileImageUrl } from '../../utils/profile-image';
 import { useAuth } from '../../contexts/useAuth';
 
 import './Header.css';
+import type { AuthUser } from '../../services/auth.service';
 
 function navigationClass({ isActive }: { isActive: boolean }) {
     return ['site-header__navigation-link', isActive ? 'site-header__navigation-link--active' : '']
@@ -235,16 +236,10 @@ export function Header() {
                                         <div className="site-header__profile-menu" role="menu">
                                             <div className="site-header__profile-summary">
                                                 <div className="site-header__profile-avatar">
-                                                    {user.profileImageUrl ? (
-                                                        <img
-                                                            src={user.profileImageUrl}
-                                                            alt={`Foto de ${user.fullName}`}
-                                                        />
-                                                    ) : (
-                                                        <span aria-hidden="true">
-                                                            {getInitials(user.fullName)}
-                                                        </span>
-                                                    )}
+                                                    <UserAvatar
+                                                        key={`dropdown-${user.id}-${user.updatedAt}`}
+                                                        user={user}
+                                                    />
                                                 </div>
 
                                                 <div className="site-header__profile-identity">
