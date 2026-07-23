@@ -200,3 +200,187 @@ export async function getArticlesPage(page: number): Promise<ArticlesPage> {
         },
     };
 }
+
+interface ArticleDetailResponse {
+    article: {
+        id: number;
+        title: string;
+        summary: string;
+        content: string;
+        viewCount: number;
+        likeCount: number;
+        commentCount: number;
+        likedByMe: boolean;
+        readingTimeMinutes: number;
+        coverImageUrl: string;
+
+        author: {
+            id: number;
+            fullName: string;
+            bio: string | null;
+            profileImageUrl: string | null;
+        };
+
+        category: {
+            id: number;
+            name: string;
+        };
+
+        tags: Array<{
+            id: number;
+            name: string;
+        }>;
+
+        createdAt: string;
+        updatedAt: string;
+    };
+}
+
+export interface ArticleDetailTag {
+    id: number;
+    name: string;
+}
+
+export interface ArticleDetailAuthor {
+    id: number;
+    fullName: string;
+    bio: string | null;
+    profileImageUrl: string | null;
+}
+
+export interface ArticleDetail {
+    id: number;
+    title: string;
+    summary: string;
+    content: string;
+    viewCount: number;
+    likeCount: number;
+    commentCount: number;
+    likedByMe: boolean;
+    readingTimeMinutes: number;
+    coverImageUrl: string;
+    author: ArticleDetailAuthor;
+    category: {
+        id: number;
+        name: string;
+    };
+    tags: ArticleDetailTag[];
+    publishedAt: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export async function getArticleById(articleId: number): Promise<ArticleDetail> {
+    const normalizedArticleId = Math.trunc(articleId);
+
+    if (!Number.isInteger(normalizedArticleId) || normalizedArticleId <= 0) {
+        throw new Error('Artigo inválido');
+    }
+
+    const response = await apiRequest<ArticleDetailResponse>(`/articles/${normalizedArticleId}`);
+
+    const article = response.article;
+
+    return {
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        content: article.content,
+        viewCount: article.viewCount,
+        likeCount: article.likeCount,
+        commentCount: article.commentCount,
+        likedByMe: article.likedByMe,
+        readingTimeMinutes: article.readingTimeMinutes,
+        coverImageUrl: article.coverImageUrl,
+
+        author: {
+            id: article.author.id,
+            fullName: article.author.fullName,
+            bio: article.author.bio,
+            profileImageUrl: article.author.profileImageUrl,
+        },
+
+        category: {
+            id: article.category.id,
+            name: article.category.name,
+        },
+
+        tags: article.tags.map((tag): ArticleDetailTag => ({
+            id: tag.id,
+            name: tag.name,
+        })),
+
+        publishedAt: formatArticleDate(article.createdAt),
+
+        createdAt: article.createdAt,
+        updatedAt: article.updatedAt,
+    };
+}
+
+interface ArticleCommentResponse {
+    id: number;
+    content: string;
+
+    user: {
+        id: number;
+        fullName: string;
+        profileImageUrl: string | null;
+    };
+
+    likeCount: number;
+    likedByMe: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+interface ArticleCommentsResponse {
+    comments: ArticleCommentResponse[];
+}
+
+export interface ArticleComment {
+    id: number;
+    content: string;
+
+    user: {
+        id: number;
+        fullName: string;
+        profileImageUrl: string | null;
+    };
+
+    likeCount: number;
+    likedByMe: boolean;
+    publishedAt: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export async function getArticleComments(articleId: number): Promise<ArticleComment[]> {
+    const normalizedArticleId = Math.trunc(articleId);
+
+    if (!Number.isInteger(normalizedArticleId) || normalizedArticleId <= 0) {
+        throw new Error('Artigo inválido');
+    }
+
+    const response = await apiRequest<ArticleCommentsResponse>(
+        `/articles/${normalizedArticleId}/comments`,
+    );
+
+    return response.comments.map((comment: ArticleCommentResponse): ArticleComment => ({
+        id: comment.id,
+        content: comment.content,
+
+        user: {
+            id: comment.user.id,
+            fullName: comment.user.fullName,
+            profileImageUrl: comment.user.profileImageUrl,
+        },
+
+        likeCount: comment.likeCount,
+        likedByMe: comment.likedByMe,
+
+        publishedAt: formatArticleDate(comment.createdAt),
+
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+    }));
+}

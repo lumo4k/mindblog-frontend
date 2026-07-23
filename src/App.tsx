@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { DefaultLayout } from './layouts/DefaultLayout';
 import { HomePage } from './pages/HomePage';
 import { ArticlesPage } from './pages/ArticlesPage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
 
 function TemporaryPage({ title }: { title: string }) {
     return (
@@ -29,10 +30,7 @@ export function App() {
 
                 <Route path="/articles/new" element={<TemporaryPage title="Novo Artigo" />} />
 
-                <Route
-                    path="/articles/:articleId"
-                    element={<TemporaryPage title="Detalhes do Artigo" />}
-                />
+                <Route path="/articles/:articleId" element={<ArticleDetailPage />} />
 
                 <Route path="/dashboard" element={<TemporaryPage title="Dashboard" />} />
 
