@@ -13,6 +13,7 @@ interface ArticleCardProps {
     viewCount?: number;
     likeCount?: number;
     imageUrl?: string | null;
+    variant?: 'featured' | 'recent';
 }
 
 function ClockIcon() {
@@ -82,32 +83,37 @@ export function ArticleCard({
     viewCount,
     likeCount,
     imageUrl,
+    variant = 'featured',
 }: ArticleCardProps) {
+    const isFeatured = variant === 'featured';
+
     return (
         <Link
             to={`/articles/${id}`}
-            className="article-card"
+            className={`article-card article-card--${variant}`}
             aria-label={`Ler artigo: ${title}`}
         >
-            <div className="article-card__cover">
-                {imageUrl ? (
-                    <img
-                        src={imageUrl}
-                        alt={`Capa do artigo ${title}`}
-                    />
-                ) : (
-                    <div
-                        className="article-card__cover-placeholder"
-                        aria-hidden="true"
-                    >
-                        <span>
-                            Lorem
-                            <br />
-                            ipsum
-                        </span>
-                    </div>
-                )}
-            </div>
+            {isFeatured && (
+                <div className="article-card__cover">
+                    {imageUrl ? (
+                        <img
+                            src={imageUrl}
+                            alt={`Capa do artigo ${title}`}
+                        />
+                    ) : (
+                        <div
+                            className="article-card__cover-placeholder"
+                            aria-hidden="true"
+                        >
+                            <span>
+                                Lorem
+                                <br />
+                                ipsum
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="article-card__content">
                 <div className="article-card__metadata">
@@ -115,10 +121,12 @@ export function ArticleCard({
                         {category}
                     </span>
 
-                    <span className="article-card__date">
-                        <ClockIcon />
-                        {publishedAt}
-                    </span>
+                    {isFeatured && (
+                        <span className="article-card__date">
+                            <ClockIcon />
+                            {publishedAt}
+                        </span>
+                    )}
                 </div>
 
                 <h3 className="article-card__title">
@@ -134,28 +142,35 @@ export function ArticleCard({
                         {authorName}
                     </span>
 
-                    <div className="article-card__statistics">
-                        {readingTime && (
-                            <span>
-                                <ClockIcon />
-                                {readingTime}
-                            </span>
-                        )}
+                    {isFeatured ? (
+                        <div className="article-card__statistics">
+                            {readingTime && (
+                                <span>
+                                    <ClockIcon />
+                                    {readingTime}
+                                </span>
+                            )}
 
-                        {typeof viewCount === 'number' && (
-                            <span>
-                                <EyeIcon />
-                                {viewCount}
-                            </span>
-                        )}
+                            {typeof viewCount === 'number' && (
+                                <span>
+                                    <EyeIcon />
+                                    {viewCount}
+                                </span>
+                            )}
 
-                        {typeof likeCount === 'number' && (
-                            <span>
-                                <HeartIcon />
-                                {likeCount}
-                            </span>
-                        )}
-                    </div>
+                            {typeof likeCount === 'number' && (
+                                <span>
+                                    <HeartIcon />
+                                    {likeCount}
+                                </span>
+                            )}
+                        </div>
+                    ) : (
+                        <span className="article-card__date">
+                            <ClockIcon />
+                            {publishedAt}
+                        </span>
+                    )}
                 </div>
             </div>
         </Link>

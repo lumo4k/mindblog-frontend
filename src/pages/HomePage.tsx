@@ -1,13 +1,12 @@
-import {
-    useEffect,
-    useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ArticleCard } from '../components/articles/ArticleCard';
 import {
     getFeaturedArticles,
+    getRecentArticles,
     type FeaturedArticle,
+    type RecentArticle,
 } from '../services/article.service';
 
 import './HomePage.css';
@@ -32,15 +31,22 @@ function ArrowRightIcon() {
 }
 
 export function HomePage() {
-    const [
-        featuredArticles,
-        setFeaturedArticles,
-    ] = useState<FeaturedArticle[]>([]);
+    const [featuredArticles, setFeaturedArticles] =
+        useState<FeaturedArticle[]>([]);
 
     const [isLoading, setIsLoading] =
         useState(true);
 
     const [errorMessage, setErrorMessage] =
+        useState<string | null>(null);
+
+    const [recentArticles, setRecentArticles] =
+        useState<RecentArticle[]>([]);
+
+    const [isRecentLoading, setIsRecentLoading] =
+        useState(true);
+
+    const [recentError, setRecentError] =
         useState<string | null>(null);
 
     useEffect(() => {
@@ -70,6 +76,39 @@ export function HomePage() {
         }
 
         void loadFeaturedArticles();
+
+        return () => {
+            isCancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
+        let isCancelled = false;
+
+        async function loadRecentArticles() {
+            try {
+                const articles =
+                    await getRecentArticles();
+
+                if (!isCancelled) {
+                    setRecentArticles(articles);
+                }
+            } catch (error) {
+                if (!isCancelled) {
+                    setRecentError(
+                        error instanceof Error
+                            ? error.message
+                            : 'Não foi possível carregar os artigos recentes',
+                    );
+                }
+            } finally {
+                if (!isCancelled) {
+                    setIsRecentLoading(false);
+                }
+            }
+        }
+
+        void loadRecentArticles();
 
         return () => {
             isCancelled = true;
@@ -133,37 +172,87 @@ export function HomePage() {
                     </header>
 
                     {isLoading && (
-    <p className="featured-articles__feedback">
-        Carregando artigos...
-    </p>
-)}
+                        <p className="featured-articles__feedback">
+                            Carregando artigos...
+                        </p>
+                    )}
 
-{errorMessage && (
-    <p className="featured-articles__feedback featured-articles__feedback--error">
-        {errorMessage}
-    </p>
-)}
+                    {errorMessage && (
+                        <p className="featured-articles__feedback featured-articles__feedback--error">
+                            {errorMessage}
+                        </p>
+                    )}
 
-{!isLoading &&
-    !errorMessage &&
-    featuredArticles.length === 0 && (
-        <p className="featured-articles__feedback">
-            Nenhum artigo em destaque no momento.
-        </p>
-    )}
+                    {!isLoading &&
+                        !errorMessage &&
+                        featuredArticles.length === 0 && (
+                            <p className="featured-articles__feedback">
+                                Nenhum artigo em destaque no momento.
+                            </p>
+                        )}
 
-{!isLoading &&
-    !errorMessage &&
-    featuredArticles.length > 0 && (
-        <div className="featured-articles__grid">
-            {featuredArticles.map((article) => (
-                <ArticleCard
-                    key={article.id}
-                    {...article}
-                />
-            ))}
-        </div>
-    )}
+                    {!isLoading &&
+                        !errorMessage &&
+                        featuredArticles.length > 0 && (
+                            <div className="featured-articles__grid">
+                                {featuredArticles.map(
+                                    (article) => (
+                                        <ArticleCard
+                                            key={article.id}
+                                            {...article}
+                                        />
+                                    ),
+                                )}
+                            </div>
+                        )}
+                </div>
+            </section>
+
+            <section className="recent-articles">
+                <div className="recent-articles__container">
+                    <header className="recent-articles__header">
+                        <h2>Artigos Recentes</h2>
+
+                        <p>
+                            Conteúdo recente da comunidade
+                        </p>
+                    </header>
+
+                    {isRecentLoading && (
+                        <p className="recent-articles__feedback">
+                            Carregando artigos...
+                        </p>
+                    )}
+
+                    {recentError && (
+                        <p className="recent-articles__feedback recent-articles__feedback--error">
+                            {recentError}
+                        </p>
+                    )}
+
+                    {!isRecentLoading &&
+                        !recentError &&
+                        recentArticles.length === 0 && (
+                            <p className="recent-articles__feedback">
+                                Nenhum artigo recente no momento.
+                            </p>
+                        )}
+
+                    {!isRecentLoading &&
+                        !recentError &&
+                        recentArticles.length > 0 && (
+                            <div className="recent-articles__grid">
+                                {recentArticles.map(
+                                    (article) => (
+                                        <ArticleCard
+                                            key={article.id}
+                                            {...article}
+                                            variant="recent"
+                                        />
+                                    ),
+                                )}
+                            </div>
+                        )}
                 </div>
             </section>
         </div>

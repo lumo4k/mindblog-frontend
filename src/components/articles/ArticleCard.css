@@ -185,6 +185,49 @@
     outline-offset: 4px;
 }
 
+.article-card--recent {
+    min-height: 250px;
+    padding: 28px 28px 24px;
+}
+
+.article-card--recent .article-card__content {
+    padding: 0;
+}
+
+.article-card--recent .article-card__metadata {
+    justify-content: flex-start;
+    margin-bottom: 18px;
+}
+
+.article-card--recent .article-card__title {
+    min-height: auto;
+
+    font-size: 18px;
+    line-height: 1.15;
+}
+
+.article-card--recent .article-card__summary {
+    margin: 16px 0 28px;
+
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.article-card--recent .article-card__footer {
+    padding-top: 0;
+}
+
+.article-card--recent .article-card__date {
+    margin-left: auto;
+}
+
+@media (max-width: 460px) {
+    .article-card--recent {
+        min-height: 230px;
+        padding: 22px;
+    }
+}
+
 @media (max-width: 460px) {
     .article-card {
         padding: 14px;
