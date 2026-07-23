@@ -5,6 +5,7 @@ export interface AuthUser {
     fullName: string;
     email: string;
     bio: string | null;
+    profileImageUrl?: string | null;
     createdAt: string;
     updatedAt: string;
 }

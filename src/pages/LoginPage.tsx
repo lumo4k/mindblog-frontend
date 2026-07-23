@@ -1,13 +1,5 @@
-import {
-    useEffect,
-    useState,
-    type FormEvent,
-} from 'react';
-import {
-    Link,
-    useLocation,
-    useNavigate,
-} from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../contexts/useAuth';
 
@@ -21,56 +13,35 @@ export function LoginPage() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const {
-        isAuthenticated,
-        isInitializing,
-        signIn,
-    } = useAuth();
+    const { isAuthenticated, isInitializing, signIn } = useAuth();
 
     const [email, setEmail] = useState('');
-    const [password, setPassword] =
-        useState('');
+    const [password, setPassword] = useState('');
 
-    const [errorMessage, setErrorMessage] =
-        useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const [isSubmitting, setIsSubmitting] =
-        useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        if (
-            !isInitializing &&
-            isAuthenticated
-        ) {
+        if (!isInitializing && isAuthenticated) {
             navigate('/dashboard', {
                 replace: true,
             });
         }
-    }, [
-        isAuthenticated,
-        isInitializing,
-        navigate,
-    ]);
+    }, [isAuthenticated, isInitializing, navigate]);
 
-    async function handleSubmit(
-        event: FormEvent<HTMLFormElement>,
-    ) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const normalizedEmail =
-            email.trim().toLowerCase();
+        const normalizedEmail = email.trim().toLowerCase();
 
         if (!normalizedEmail) {
-            setErrorMessage(
-                'Informe seu e-mail.',
-            );
+            setErrorMessage('Informe seu e-mail.');
             return;
         }
 
         if (!password) {
-            setErrorMessage(
-                'Informe sua senha.',
-            );
+            setErrorMessage('Informe sua senha.');
             return;
         }
 
@@ -83,20 +54,14 @@ export function LoginPage() {
                 password,
             });
 
-            const state =
-                location.state as LocationState | null;
+            const state = location.state as LocationState | null;
 
-            navigate(
-                state?.from ?? '/dashboard',
-                {
-                    replace: true,
-                },
-            );
+            navigate(state?.from ?? '/dashboard', {
+                replace: true,
+            });
         } catch (error) {
             setErrorMessage(
-                error instanceof Error
-                    ? error.message
-                    : 'Não foi possível entrar na plataforma.',
+                error instanceof Error ? error.message : 'Não foi possível entrar na plataforma.',
             );
         } finally {
             setIsSubmitting(false);
@@ -106,11 +71,7 @@ export function LoginPage() {
     return (
         <main className="auth-page">
             <section className="auth-page__content">
-                <Link
-                    to="/"
-                    className="auth-page__logo"
-                    aria-label="TechBlog - Página inicial"
-                >
+                <Link to="/" className="auth-page__logo" aria-label="TechBlog - Página inicial">
                     <span>&lt;</span>
                     <strong>M</strong>
                     <span>/&gt;</span>
@@ -119,10 +80,7 @@ export function LoginPage() {
                 <header className="auth-page__header">
                     <h1>Entrar na Plataforma</h1>
 
-                    <p>
-                        Acesse sua conta para
-                        gerenciar seus artigos
-                    </p>
+                    <p>Acesse sua conta para gerenciar seus artigos</p>
                 </header>
 
                 <form
@@ -133,9 +91,7 @@ export function LoginPage() {
                     noValidate
                 >
                     <div className="auth-form__field">
-                        <label htmlFor="email">
-                            Email
-                        </label>
+                        <label htmlFor="email">Email</label>
 
                         <input
                             id="email"
@@ -146,22 +102,16 @@ export function LoginPage() {
                             value={email}
                             disabled={isSubmitting}
                             onChange={(event) => {
-                                setEmail(
-                                    event.target.value,
-                                );
+                                setEmail(event.target.value);
                             }}
                         />
                     </div>
 
                     <div className="auth-form__field">
                         <div className="auth-form__label-row">
-                            <label htmlFor="password">
-                                Senha
-                            </label>
+                            <label htmlFor="password">Senha</label>
 
-                            <span className="auth-form__forgot">
-                                Esqueceu a senha?
-                            </span>
+                            <span className="auth-form__forgot">Esqueceu a senha?</span>
                         </div>
 
                         <input
@@ -173,18 +123,13 @@ export function LoginPage() {
                             value={password}
                             disabled={isSubmitting}
                             onChange={(event) => {
-                                setPassword(
-                                    event.target.value,
-                                );
+                                setPassword(event.target.value);
                             }}
                         />
                     </div>
 
                     {errorMessage && (
-                        <p
-                            className="auth-form__message auth-form__message--error"
-                            role="alert"
-                        >
+                        <p className="auth-form__message auth-form__message--error" role="alert">
                             {errorMessage}
                         </p>
                     )}
@@ -192,10 +137,7 @@ export function LoginPage() {
                     <button
                         type="submit"
                         className="auth-form__submit"
-                        disabled={
-                            isSubmitting ||
-                            isInitializing
-                        }
+                        disabled={isSubmitting || isInitializing}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -213,18 +155,13 @@ export function LoginPage() {
                             <path d="M14 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H14" />
                         </svg>
 
-                        {isSubmitting
-                            ? 'Entrando...'
-                            : 'Entrar'}
+                        {isSubmitting ? 'Entrando...' : 'Entrar'}
                     </button>
 
                     <div className="auth-form__divider" />
 
                     <p className="auth-form__alternative">
-                        Não tem uma conta?{' '}
-                        <Link to="/register">
-                            Criar conta
-                        </Link>
+                        Não tem uma conta? <Link to="/register">Criar conta</Link>
                     </p>
                 </form>
             </section>

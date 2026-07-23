@@ -1,10 +1,6 @@
 import { createContext } from 'react';
 
-import type {
-    AuthUser,
-    LoginInput,
-    RegisterInput,
-} from '../services/auth.service';
+import type { AuthUser, LoginInput, RegisterInput } from '../services/auth.service';
 
 export interface AuthContextValue {
     user: AuthUser | null;
@@ -16,5 +12,4 @@ export interface AuthContextValue {
     refreshUser: () => Promise<void>;
 }
 
-export const AuthContext =
-    createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);

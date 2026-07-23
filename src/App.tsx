@@ -29,46 +29,19 @@ export default function App() {
             <Route element={<DefaultLayout />}>
                 <Route path="/" element={<HomePage />} />
 
-                <Route
-                    path="/articles"
-                    element={<ArticlesPage />}
-                />
+                <Route path="/articles" element={<ArticlesPage />} />
 
-                <Route
-                    path="/articles/new"
-                    element={
-                        <TemporaryPage title="Novo Artigo" />
-                    }
-                />
+                <Route path="/articles/new" element={<TemporaryPage title="Novo Artigo" />} />
 
-                <Route
-                    path="/articles/:articleId"
-                    element={<ArticleDetailPage />}
-                />
+                <Route path="/articles/:articleId" element={<ArticleDetailPage />} />
 
-                <Route
-                    path="/login"
-                    element={<LoginPage />}
-                />
+                <Route path="/login" element={<LoginPage />} />
 
-                <Route
-                    path="/register"
-                    element={<RegisterPage />}
-                />
+                <Route path="/register" element={<RegisterPage />} />
 
-                <Route
-                    path="/dashboard"
-                    element={
-                        <TemporaryPage title="Dashboard" />
-                    }
-                />
+                <Route path="/dashboard" element={<TemporaryPage title="Dashboard" />} />
 
-                <Route
-                    path="/settings"
-                    element={
-                        <TemporaryPage title="Configurações" />
-                    }
-                />
+                <Route path="/settings" element={<TemporaryPage title="Configurações" />} />
             </Route>
         </Routes>
     );
