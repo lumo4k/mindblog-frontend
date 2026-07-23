@@ -8,22 +8,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DashboardPage } from './pages/DashboardPage';
-
-function TemporaryPage({ title }: { title: string }) {
-    return (
-        <section
-            style={{
-                width: '100%',
-                maxWidth: '1360px',
-                minHeight: '500px',
-                margin: '0 auto',
-                padding: '64px 40px',
-            }}
-        >
-            <h1>{title}</h1>
-        </section>
-    );
-}
+import { ArticleFormPage } from './pages/ArticleFormPage';
 
 export default function App() {
     return (
@@ -33,7 +18,9 @@ export default function App() {
 
                 <Route path="/articles" element={<ArticlesPage />} />
 
-                <Route path="/articles/new" element={<TemporaryPage title="Novo Artigo" />} />
+                <Route path="/articles/new" element={<ArticleFormPage />} />
+
+                <Route path="/articles/:articleId/edit" element={<ArticleFormPage />} />
 
                 <Route path="/articles/:articleId" element={<ArticleDetailPage />} />
 
