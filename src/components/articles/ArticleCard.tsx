@@ -96,15 +96,9 @@ export function ArticleCard({
             {isFeatured && (
                 <div className="article-card__cover">
                     {imageUrl ? (
-                        <img
-                            src={imageUrl}
-                            alt={`Capa do artigo ${title}`}
-                        />
+                        <img src={imageUrl} alt={`Capa do artigo ${title}`} />
                     ) : (
-                        <div
-                            className="article-card__cover-placeholder"
-                            aria-hidden="true"
-                        >
+                        <div className="article-card__cover-placeholder" aria-hidden="true">
                             <span>
                                 Lorem
                                 <br />
@@ -117,9 +111,7 @@ export function ArticleCard({
 
             <div className="article-card__content">
                 <div className="article-card__metadata">
-                    <span className="article-card__category">
-                        {category}
-                    </span>
+                    <span className="article-card__category">{category}</span>
 
                     {isFeatured && (
                         <span className="article-card__date">
@@ -129,18 +121,12 @@ export function ArticleCard({
                     )}
                 </div>
 
-                <h3 className="article-card__title">
-                    {title}
-                </h3>
+                <h3 className="article-card__title">{title}</h3>
 
-                <p className="article-card__summary">
-                    {summary}
-                </p>
+                <p className="article-card__summary">{summary}</p>
 
                 <div className="article-card__footer">
-                    <span className="article-card__author">
-                        {authorName}
-                    </span>
+                    <span className="article-card__author">{authorName}</span>
 
                     {isFeatured ? (
                         <div className="article-card__statistics">

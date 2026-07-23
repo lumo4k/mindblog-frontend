@@ -534,7 +534,6 @@
 /* Responsividade */
 
 @media (max-width: 980px) {
-
     .featured-articles__grid,
     .recent-articles__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -569,7 +568,6 @@
 }
 
 @media (max-width: 680px) {
-
     .featured-articles,
     .recent-articles {
         padding-top: 56px;
@@ -662,7 +660,6 @@
 }
 
 @media (max-width: 420px) {
-
     .home-hero__title,
     .home-hero__title span {
         font-size: 28px;
