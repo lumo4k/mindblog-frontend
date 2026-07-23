@@ -30,6 +30,32 @@ function ArrowRightIcon() {
     );
 }
 
+function EnvelopeIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <rect
+                x="3"
+                y="5"
+                width="18"
+                height="14"
+                rx="1"
+            />
+
+            <path d="M4 7L12 13L20 7" />
+        </svg>
+    );
+}
+
 export function HomePage() {
     const [featuredArticles, setFeaturedArticles] =
         useState<FeaturedArticle[]>([]);
@@ -114,6 +140,12 @@ export function HomePage() {
             isCancelled = true;
         };
     }, []);
+
+    function handleNewsletterSubmit(
+        event: React.FormEvent<HTMLFormElement>,
+    ) {
+        event.preventDefault();
+    }
 
     return (
         <div className="home-page">
@@ -253,6 +285,81 @@ export function HomePage() {
                                 )}
                             </div>
                         )}
+                </div>
+            </section>
+
+            <section className="newsletter-section">
+                <div className="newsletter-section__container">
+                    <div className="newsletter-section__icon">
+                        <EnvelopeIcon />
+                    </div>
+
+                    <h2 className="newsletter-section__title">
+                        Newsletter Semanal
+                    </h2>
+
+                    <p className="newsletter-section__description">
+                        Receba os melhores artigos de tecnologia
+                        diretamente no seu email.
+                        <br />
+                        Sem spam, apenas conteúdo de qualidade.
+                    </p>
+
+                    <form
+                        className="newsletter-section__form"
+                        onSubmit={handleNewsletterSubmit}
+                    >
+                        <label
+                            htmlFor="newsletter-email"
+                            className="newsletter-section__label"
+                        >
+                            Seu endereço de email
+                        </label>
+
+                        <input
+                            id="newsletter-email"
+                            className="newsletter-section__input"
+                            name="email"
+                            type="email"
+                            placeholder="exemplo@email.com"
+                            autoComplete="email"
+                            required
+                        />
+
+                        <button
+                            className="newsletter-section__button"
+                            type="submit"
+                        >
+                            Inscrever
+                        </button>
+                    </form>
+
+                    <p className="newsletter-section__note">
+                        Mais de 10.000 desenvolvedores já recebem
+                        nossa newsletter
+                    </p>
+                </div>
+            </section>
+
+            <section className="share-knowledge">
+                <div className="share-knowledge__container">
+                    <h2 className="share-knowledge__title">
+                        Compartilhe Seu Conhecimento
+                    </h2>
+
+                    <p className="share-knowledge__description">
+                        Junte-se à nossa comunidade de escritores e
+                        compartilhe suas experiências e
+                        <br />
+                        conhecimentos em tecnologia
+                    </p>
+
+                    <Link
+                        to="/register"
+                        className="share-knowledge__button"
+                    >
+                        Criar Conta Gratuita
+                    </Link>
                 </div>
             </section>
         </div>
