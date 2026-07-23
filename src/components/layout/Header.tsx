@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { getUserProfileImageUrl } from '../../utils/profile-image';
 
 import { useAuth } from '../../contexts/useAuth';
 
@@ -94,6 +95,28 @@ function getInitials(fullName: string) {
         .slice(0, 2)
         .map((part) => part.charAt(0).toUpperCase())
         .join('');
+}
+
+interface UserAvatarProps {
+    user: AuthUser;
+}
+
+function UserAvatar({ user }: UserAvatarProps) {
+    const [hasImageError, setHasImageError] = useState(false);
+
+    if (hasImageError) {
+        return <span aria-hidden="true">{getInitials(user.fullName)}</span>;
+    }
+
+    return (
+        <img
+            src={getUserProfileImageUrl(user)}
+            alt={`Foto de ${user.fullName}`}
+            onError={() => {
+                setHasImageError(true);
+            }}
+        />
+    );
 }
 
 export function Header() {
@@ -202,16 +225,10 @@ export function Header() {
                                             setIsProfileOpen((currentValue) => !currentValue);
                                         }}
                                     >
-                                        {user.profileImageUrl ? (
-                                            <img
-                                                src={user.profileImageUrl}
-                                                alt={`Foto de ${user.fullName}`}
-                                            />
-                                        ) : (
-                                            <span aria-hidden="true">
-                                                {getInitials(user.fullName)}
-                                            </span>
-                                        )}
+                                        <UserAvatar
+                                            key={`header-${user.id}-${user.updatedAt}`}
+                                            user={user}
+                                        />
                                     </button>
 
                                     {isProfileOpen && (

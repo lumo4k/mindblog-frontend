@@ -65,3 +65,32 @@ export async function logout(): Promise<void> {
         method: 'POST',
     });
 }
+
+export interface UpdateProfileInput {
+    fullName: string;
+    bio: string;
+    profileImage?: File | null;
+}
+
+interface UpdateProfileResponse {
+    message: string;
+    user: AuthUser;
+}
+
+export async function updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+    const formData = new FormData();
+
+    formData.append('fullName', input.fullName);
+    formData.append('bio', input.bio);
+
+    if (input.profileImage) {
+        formData.append('profileImage', input.profileImage);
+    }
+
+    const response = await apiRequest<UpdateProfileResponse>('/users/profile', {
+        method: 'PATCH',
+        body: formData,
+    });
+
+    return response.user;
+}

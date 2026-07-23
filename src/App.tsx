@@ -6,6 +6,7 @@ import { ArticlesPage } from './pages/ArticlesPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 function TemporaryPage({ title }: { title: string }) {
     return (
@@ -41,7 +42,7 @@ export default function App() {
 
                 <Route path="/dashboard" element={<TemporaryPage title="Dashboard" />} />
 
-                <Route path="/settings" element={<TemporaryPage title="Configurações" />} />
+                <Route path="/settings" element={<SettingsPage />} />
             </Route>
         </Routes>
     );
