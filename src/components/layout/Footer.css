@@ -1,0 +1,138 @@
+.site-footer {
+    width: 100%;
+    border-top: 1px solid var(--color-card);
+    color: #ffffff;
+    background-color: var(--color-card);
+}
+
+.site-footer__container {
+    width: 100%;
+    max-width: var(--layout-max-width);
+    margin: 0 auto;
+    padding: 54px var(--layout-padding) 28px;
+}
+
+.site-footer__content {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) auto auto;
+    gap: 110px;
+
+    padding-bottom: 48px;
+}
+
+.site-footer__about {
+    max-width: 350px;
+}
+
+.site-footer__brand {
+    display: inline-flex;
+    margin-bottom: 14px;
+
+    font-family: var(--font-brand);
+    font-size: 32px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: #ffffff;
+}
+
+.site-footer__description {
+    max-width: 310px;
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--color-muted);
+}
+
+.site-footer__title {
+    margin: 0 0 16px;
+
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #ffffff;
+}
+
+.site-footer__navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.site-footer__navigation a {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-muted);
+
+    transition: color 150ms ease;
+}
+
+.site-footer__navigation a:hover {
+    color: #ffffff;
+}
+
+.site-footer__socials {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.site-footer__socials a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-muted);
+
+    transition: color 150ms ease;
+}
+
+.site-footer__socials a:hover {
+    color: var(--color-accent);
+}
+
+.site-footer__bottom {
+    padding-top: 24px;
+    border-top: 1px solid var(--color-muted);
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.site-footer a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+    .site-footer__content {
+        grid-template-columns: 1fr 1fr;
+        gap: 44px;
+    }
+
+    .site-footer__about {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 500px) {
+    .site-footer__container {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .site-footer__content {
+        grid-template-columns: 1fr;
+    }
+
+    .site-footer__about {
+        grid-column: auto;
+    }
+}

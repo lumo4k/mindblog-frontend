@@ -1,0 +1,18 @@
+.default-layout {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+
+    color: #ffffff;
+    background-color: var(--color-background);
+}
+
+.default-layout__content {
+    flex: 1;
+
+    width: 100%;
+
+    color: #ffffff;
+    background-color: var(--color-background);
+}
